@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSS Practice - Flipcard Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background: transparent;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .header-dots {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: flex-end;
+        }
+
+        .header-dot {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+        }
+
+        .header-dot.pink { background: #FFA1B3; }
+        .header-dot.purple { background: #A7B5FF; }
+        .header-dot.blue { background: #4B96FF; }
+
+        .section-heading {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #00178F;
+            margin: 0;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        /* Flipcard Section */
+        .flipcard-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .flipcard-content-box {
+            background: #e8eaf6;
+            border-radius: 15px;
+            padding: 10px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            background: #e8eaf6;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 15px 20px;
+        }
+
+        .flipcard-container {
+            width: 100%;
+            height: 280px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .flipcard {
+            width: 100%;
+            max-width: 350px;
+            height: 220px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+        }
+
+        .flipcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .flipcard-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        .flipcard-front {
+            background-color: #ffffff;
+            color: #333;
+        }
+
+        .flipcard-back {
+            background-color: #ffffff;
+            color: #333;
+            transform: rotateY(180deg);
+        }
+
+        .flipcard-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            transition: opacity 0.3s;
+            color: #333;
+        }
+
+        .flipcard-text {
+            font-size: 1.1em;
+            text-align: center;
+            line-height: 1.6;
+            transition: opacity 0.3s;
+            color: #666;
+        }
+
+        /* Selectable elements hover effect */
+        .selectable:hover {
+            outline: 4px solid #FF708C;
+            outline-offset: 4px;
+        }
+
+        /* Selected state - make selected element more prominent */
+        .flipcard-face.dimmed {
+            opacity: 0.4;
+        }
+
+        .flipcard-face.dimmed .flipcard-title,
+        .flipcard-face.dimmed .flipcard-text {
+            opacity: 0.4;
+        }
+
+        .flipcard-title.selected,
+        .flipcard-text.selected {
+            opacity: 1 !important;
+        }
+
+        .flip-button {
+            padding: 12px 40px;
+            font-size: 0.9em;
+            font-family: 'Lato', sans-serif;
+            font-weight: bold;
+            background-color: #FF708C;
+            color: #00178F;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            align-self: center;
+            margin-bottom: 10px;
+            margin-top: 5px;
+        }
+
+        .flip-button:hover {
+            background-color: #FFA2B6;
+        }
+
+        /* IDE Section */
+        .ide-section {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .ide-content-box {
+            background: #e8eaf6;
+            border-radius: 15px;
+            padding: 0px 30px;
+            flex: none;
+            height: 400px;
+            color: #00178F;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 1em;
+            line-height: 2.2;
+            white-space: pre-wrap;
+        }
+
+        .ide-header {
+            background: #e8eaf6;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            padding: 15px 20px;
+        }
+
+        .code-line {
+            height: 20px;
+            background: #5f85db;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .code-line.short {
+            width: 60%;
+        }
+
+        .code-line.medium {
+            width: 75%;
+        }
+
+        .code-line.long {
+            width: 90%;
+        }
+
+        .ide-placeholder {
+            color: #00178F;
+            font-style: italic;
+        }
+
+        .css-selector {
+            color: #79a521;
+        }
+
+        .css-property {
+            color: #9c0a5b;
+        }
+
+        .css-value {
+            color: #508cce;
+        }
+
+        .css-important {
+            color: #ee9a04;
+        }
+
+        .css-bracket {
+            color: #00178F;
+        }
+
+        .css-comment {
+            color: #7a8998;
+            font-style: italic;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-dots">
+            <div class="header-dot pink"></div>
+            <div class="header-dot purple"></div>
+            <div class="header-dot blue"></div>
+        </div>
+        <div class="main-content">
+            <!-- IDE Section -->
+            <div class="ide-section">
+                <div class="ide-header">
+                    <div class="section-heading">CSS Viewer</div>
+                </div>
+                <div class="ide-content-box">
+                    <div id="ideContent">
+                        <div class="ide-placeholder">Select an element to view its CSS.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Flipcard Section -->
+            <div class="flipcard-section">
+                <div class="section-header">
+                    <div class="section-heading">Flipcard</div>
+                </div>
+                <div class="flipcard-content-box">
+                <div class="flipcard-container">
+                    <div class="flipcard" id="flipcard">
+                        <div class="flipcard-face flipcard-front selectable" data-element="front-face">
+                            <div class="flipcard-title selectable" data-element="front-title">
+                                Front Title
+                            </div>
+                            <div class="flipcard-text selectable" data-element="front-text">
+                                This is the front of the card. Click elements to see their CSS!
+                            </div>
+                        </div>
+                        <div class="flipcard-face flipcard-back selectable" data-element="back-face">
+                            <div class="flipcard-title selectable" data-element="back-title">
+                                Back Title
+                            </div>
+                            <div class="flipcard-text selectable" data-element="back-text">
+                                This is the back of the card. Explore the styling properties!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="flip-button" id="flipButton">Flip</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Element definitions with their CSS
+        const elementStyles = {
+            'front-face': {
+                selector: '.flipcard-front',
+                css: {
+                    'background-color': '#ffffff',
+                    'color': '#333',
+                    'border-radius': '20px',
+                    'box-shadow': '0 4px 15px rgba(0, 0, 0, 0.1)',
+                    'padding': '40px'
+                }
+            },
+            'back-face': {
+                selector: '.flipcard-back',
+                css: {
+                    'background-color': '#ffffff',
+                    'color': '#333',
+                    'border-radius': '20px',
+                    'box-shadow': '0 4px 15px rgba(0, 0, 0, 0.1)',
+                    'padding': '40px'
+                }
+            },
+            'front-title': {
+                selector: '.flipcard-title',
+                css: {
+                    'font-size': '1.8em',
+                    'font-weight': 'bold',
+                    'margin': '0 0 15px 0',
+                    'text-align': 'center',
+                    'color': '#333'
+                }
+            },
+            'back-title': {
+                selector: '.flipcard-title',
+                css: {
+                    'font-size': '1.8em',
+                    'font-weight': 'bold',
+                    'margin': '0 0 15px 0',
+                    'text-align': 'center',
+                    'color': '#333'
+                }
+            },
+            'front-text': {
+                selector: '.flipcard-text',
+                css: {
+                    'font-size': '1.1em',
+                    'text-align': 'center',
+                    'line-height': '1.6',
+                    'color': '#666'
+                }
+            },
+            'back-text': {
+                selector: '.flipcard-text',
+                css: {
+                    'font-size': '1.1em',
+                    'text-align': 'center',
+                    'line-height': '1.6',
+                    'color': '#666'
+                }
+            }
+        };
+
+        // State
+        let currentlySelected = null;
+
+        // Elements
+        const flipcard = document.getElementById('flipcard');
+        const flipButton = document.getElementById('flipButton');
+        const ideContent = document.getElementById('ideContent');
+        const selectableElements = document.querySelectorAll('.selectable');
+
+        // Flip button
+        flipButton.addEventListener('click', () => {
+            flipcard.classList.toggle('flipped');
+        });
+
+        // Selection functionality
+        selectableElements.forEach(element => {
+            element.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const elementType = element.getAttribute('data-element');
+                selectElement(elementType, element);
+            });
+        });
+
+        function selectElement(elementType, element) {
+            // Clear previous selection
+            if (currentlySelected) {
+                currentlySelected.classList.remove('selected');
+            }
+
+            // Update selection
+            currentlySelected = element;
+            element.classList.add('selected');
+
+            // Dim other elements on the same face
+            const parentFace = element.closest('.flipcard-face');
+            const allFaces = document.querySelectorAll('.flipcard-face');
+            
+            allFaces.forEach(face => {
+                if (face === parentFace) {
+                    // Dim siblings
+                    const children = face.querySelectorAll('.selectable');
+                    children.forEach(child => {
+                        if (child !== element && child !== face) {
+                            child.style.opacity = '0.4';
+                        } else if (child !== face) {
+                            child.style.opacity = '1';
+                        }
+                    });
+                    face.classList.remove('dimmed');
+                } else {
+                    // Dim the other face completely
+                    face.classList.add('dimmed');
+                }
+            });
+
+            // Display CSS
+            displayCSS(elementType);
+        }
+
+        function displayCSS(elementType) {
+            const styleData = elementStyles[elementType];
+            if (!styleData) return;
+
+            // Build CSS with explicit line breaks
+            let cssLines = [];
+            cssLines.push(`<span class="css-selector">${styleData.selector}</span> <span class="css-bracket">{</span>`);
+
+            for (const [property, value] of Object.entries(styleData.css)) {
+                cssLines.push(`    <span class="css-property">${property}</span>: <span class="css-value">${value}</span>;`);
+            }
+
+            cssLines.push(`<span class="css-bracket">}</span>`);
+
+            ideContent.innerHTML = cssLines.join('\n');
+        }
+
+        // Click outside to deselect
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.selectable')) {
+                // Clear selection
+                if (currentlySelected) {
+                    currentlySelected.classList.remove('selected');
+                    currentlySelected = null;
+                }
+
+                // Remove all dimming
+                const allFaces = document.querySelectorAll('.flipcard-face');
+                allFaces.forEach(face => {
+                    face.classList.remove('dimmed');
+                    const children = face.querySelectorAll('.selectable');
+                    children.forEach(child => {
+                        child.style.opacity = '';
+                    });
+                });
+
+                // Reset IDE
+                ideContent.innerHTML = '<div class="ide-placeholder">Select an element to view its CSS.</div>';
+            }
+        });
+    </script>
+</body>
+</html>
